@@ -6,7 +6,7 @@
     app:startDestination="@id/exploreFragment">
     <fragment
         android:id="@+id/exploreFragment"
-        android:name="com.unreal.stromort.ui.explore.ExploreFragment"
+        android:name="com.unreal.stromort.fragments.ExploreFragment"
         android:label="Explore"
         tools:layout="@layout/fragment_explore">
         <action

@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+
+    <color name="dark_orange">#E65100 </color>
+    <color name="light_orange">#FFF3E0  </color>
+    <color name="dark_green">#1B5E20</color>
+    <color name="light_green">#E8F5E9</color>
+    <color name="mint_green">#D5E6DC</color>
+    <color name="grey">#414846</color>
+    <color name="dark_grey">#01261F</color>
+    <color name="deep_charcoal_green">#15221B</color>
+    <color name="dark_forest_green">#041E14</color>
+
+    <color name="off_white">#F7F9F7</color>
+    <color name="warm_light_grey">#EAECE8</color>
+    <color name="medium_natural_grey">#B4B8B2</color>
 </resources>
