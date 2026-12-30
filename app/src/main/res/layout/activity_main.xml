@@ -5,7 +5,9 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    tools:context=".MainActivity"
+    android:exported="true"
+    android:windowSoftInputMode="adjustNothing">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
@@ -23,6 +25,18 @@
         android:id="@+id/bottom_nav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+
+        android:minHeight="50dp"
+        app:itemIconSize="18dp"
+        app:itemPaddingTop="3dp"
+        app:itemPaddingBottom="3dp"
+        app:labelVisibilityMode="labeled"
+        app:cardBackgroundColor="?attr/colorSurface"
+        android:background="?attr/colorSurface"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemIconTint="@color/bottom_nav_tint"
+        app:itemTextColor="@color/bottom_nav_tint"
+        app:itemRippleColor="@android:color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

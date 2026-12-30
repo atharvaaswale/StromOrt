@@ -2,11 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/exploreFragment"
-        android:icon="@drawable/ic_compass"
+        android:icon="@drawable/selector_explore_icon"
         android:title="Explore"/>
     <item
         android:id="@+id/savedFragment"
-        android:icon="@drawable/ic_heart_border"
+        android:icon="@drawable/selector_saved_icon"
         android:title="Saved"/>
 
 </menu>
