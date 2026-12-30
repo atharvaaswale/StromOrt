@@ -1,3 +1,6 @@
+import com.android.build.gradle.internal.tasks.AarMetadataReader.Companion.load
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     // added later
@@ -22,6 +25,16 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val localProperties = Properties().apply {
+            val file = rootProject.file("local.properties")
+            if (file.exists()) load(file.inputStream())
+        }
+        buildConfigField(
+            "String",
+            "OCM_API_KEY",
+            "\"${localProperties.getProperty("OCM_API_KEY", "")}\""
+        )
     }
 
     buildTypes {
@@ -40,6 +53,7 @@ android {
     // added later
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     configurations.all {
         resolutionStrategy {
@@ -64,4 +78,18 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.navigation.fragment.ktx)
     implementation(libs.navigation.ui.ktx)
+
+    // Networking (Retrofit + Gson + OkHttp)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.gson)
+    implementation(libs.okhttp.logging)
+
+    // Local DB (Room)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+
+    // Lifecycle & ViewModel
+    implementation(libs.lifecycle.viewmodel.ktx)
+    implementation(libs.lifecycle.runtime.ktx)
 }

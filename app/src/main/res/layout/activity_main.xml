@@ -25,14 +25,13 @@
         android:id="@+id/bottom_nav"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-
-        android:minHeight="50dp"
-        app:itemIconSize="18dp"
+        android:minHeight="52dp"
+        app:itemIconSize="20dp"
         app:itemPaddingTop="3dp"
         app:itemPaddingBottom="3dp"
         app:labelVisibilityMode="labeled"
-        app:cardBackgroundColor="?attr/colorSurface"
-        android:background="?attr/colorSurface"
+        app:cardBackgroundColor="?android:attr/colorBackground"
+        android:background="@drawable/bg_bottom_nav"
         app:itemActiveIndicatorStyle="@null"
         app:itemIconTint="@color/bottom_nav_tint"
         app:itemTextColor="@color/bottom_nav_tint"
@@ -40,6 +39,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:paddingTop="2dp"
         app:menu="@menu/bottom_nav_menu" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
