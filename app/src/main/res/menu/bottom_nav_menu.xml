@@ -8,5 +8,9 @@
         android:id="@+id/savedFragment"
         android:icon="@drawable/selector_saved_icon"
         android:title="Saved"/>
+    <item
+        android:id="@+id/mapFragment"
+        android:icon="@drawable/selector_map_icon"
+        android:title="Map"/>
 
 </menu>

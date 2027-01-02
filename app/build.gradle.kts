@@ -35,6 +35,8 @@ android {
             "OCM_API_KEY",
             "\"${localProperties.getProperty("OCM_API_KEY", "")}\""
         )
+        manifestPlaceholders["MAPS_API_KEY"] =
+            localProperties.getProperty("MAPS_API_KEY", "")
     }
 
     buildTypes {
@@ -92,4 +94,10 @@ dependencies {
     // Lifecycle & ViewModel
     implementation(libs.lifecycle.viewmodel.ktx)
     implementation(libs.lifecycle.runtime.ktx)
+
+    // Splash Screen & Location
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.play.services.location)
+    implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.play.services.maps)
 }

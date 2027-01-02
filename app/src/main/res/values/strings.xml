@@ -2,4 +2,58 @@
     <string name="app_name">StromOrt</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="location_permission_denied_message">Location permission denied. Showing Bengaluru instead.</string>
+    <string name="location_unavailable_message">Couldn\'t determine your location. Showing Bengaluru instead.</string>
+    <string name="location_disabled_title">Location is off</string>
+    <string name="location_disabled_message">Enable location services to find charging stations near you, or continue with the default city.</string>
+    <string name="open_location_settings">Open settings</string>
+    <string name="use_default_city">Use Bengaluru</string>
+    <string name="settings">Settings</string>
+    <string name="retry">Retry</string>
+    <string name="no_stations_title">No stations nearby</string>
+    <string name="no_stations_subtitle">Pull to refresh or search for another city.</string>
+    <string name="no_matches_title">No matches found</string>
+    <string name="no_matches_subtitle">Try a different search or filter.</string>
+    <string name="no_internet_title">No internet connection</string>
+    <string name="no_internet_subtitle">Check your connection and try again.</string>
+    <string name="load_error_title">Couldn\'t load stations</string>
+    <string name="load_error_subtitle">Something went wrong. Please try again.</string>
+    <string name="filter_sheet_title">Filter stations</string>
+    <string name="filter_sheet_subtitle">Narrow down nearby chargers</string>
+    <string name="filter_all">All</string>
+    <string name="filter_operational_only">Operational Only</string>
+    <string name="filter_ccs2">CCS2</string>
+    <string name="filter_type2">Type 2</string>
+    <string name="filter_fast">Fast (≥ 50 kW)</string>
+    <string name="apply">Apply</string>
+
+    <!-- Detail screen -->
+    <string name="detail_title">Station details</string>
+    <string name="back">Back</string>
+    <string name="bookmark">Bookmark</string>
+    <string name="directions">Directions</string>
+    <string name="details">Details</string>
+    <string name="directions_unavailable">No app available to open directions</string>
+    <string name="operator_label">Operator</string>
+    <string name="usage_type_label">Usage type</string>
+    <string name="connectors_title">Connectors</string>
+    <string name="connector_power_unknown">Power not specified</string>
+    <string name="connector_quantity">Qty %1$d</string>
+    <string name="no_connectors">Connector details unavailable</string>
+    <string name="usage_cost_label">Usage cost</string>
+    <string name="access_comments_label">Access notes</string>
+    <string name="general_comments_label">General comments</string>
+    <string name="operational">Operational</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="station_detail_error_title">Couldn\'t load station</string>
+    <string name="station_detail_error_subtitle">Something went wrong. Please try again.</string>
+    <string name="station_detail_offline_title">No internet connection</string>
+    <string name="station_detail_offline_subtitle">Connect to the internet to load this station. If you saved it before, it will open offline.</string>
+
+    <!-- Saved screen -->
+    <string name="saved_title">Saved stations</string>
+    <string name="saved_empty_title">No saved stations yet</string>
+    <string name="saved_empty_subtitle">Tap the heart on a station to save it here for quick access.</string>
+    <string name="station_removed">Station removed</string>
+    <string name="undo">Undo</string>
 </resources>

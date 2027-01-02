@@ -25,6 +25,16 @@
     </fragment>
 
     <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.unreal.stromort.fragments.MapFragment"
+        android:label="Map"
+        tools:layout="@layout/fragment_map">
+        <action
+            android:id="@+id/action_mapFragment_to_detailFragment"
+            app:destination="@id/detailFragment" />
+    </fragment>
+
+    <fragment
         android:id="@+id/detailFragment"
         android:name="com.unreal.stromort.fragments.DetailFragment"
         android:label="Station Details"
