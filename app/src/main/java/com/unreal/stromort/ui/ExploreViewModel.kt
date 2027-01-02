@@ -200,8 +200,11 @@ class ExploreViewModel @Inject constructor(
             )
         }
     }
+    var hasLoadedStations = false
+        private set
 
     fun onLocationPermissionGranted() {
+        hasLoadedStations = true
         if (!locationRepository.isLocationEnabled()) {
             _events.trySend(ExploreEvent.LocationDisabled)
             return

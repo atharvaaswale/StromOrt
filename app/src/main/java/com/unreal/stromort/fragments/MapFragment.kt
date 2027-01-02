@@ -1,13 +1,17 @@
 package com.unreal.stromort.fragments
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -20,6 +24,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
@@ -27,13 +32,14 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.color.MaterialColors
 import com.unreal.stromort.R
 import com.unreal.stromort.databinding.FragmentMapBinding
+import com.unreal.stromort.domain.model.Connector
 import com.unreal.stromort.domain.model.Station
 import com.unreal.stromort.ui.ExploreUiState
 import com.unreal.stromort.ui.ExploreViewModel
-import com.unreal.stromort.util.MapUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class MapFragment : Fragment(), OnMapReadyCallback {
@@ -70,11 +76,7 @@ class MapFragment : Fragment(), OnMapReadyCallback {
         mapFragment.getMapAsync(this)
 
         binding.btnPreviewDetails.setOnClickListener { navigateToSelectedStationDetail() }
-        binding.btnPreviewDirections.setOnClickListener {
-            selectedStation()?.let { station ->
-                MapUtils.openDirections(requireContext(), station)
-            }
-        }
+        binding.btnPreviewClose.setOnClickListener { hidePreview() }
 
         observeUiState()
     }
@@ -103,16 +105,17 @@ class MapFragment : Fragment(), OnMapReadyCallback {
         stations.forEach { station ->
             if (!station.latitude.isFinite() || !station.longitude.isFinite()) return@forEach
             if (station.latitude !in -90.0..90.0 || station.longitude !in -180.0..180.0) return@forEach
-            val hue = if (station.isOperational) {
+            /*val hue = if (station.isOperational) {
                 BitmapDescriptorFactory.HUE_GREEN
             } else {
                 BitmapDescriptorFactory.HUE_ORANGE
-            }
+            }*/
+            val customIcon = requireContext().bitmapDescriptorFromVector(R.drawable.ic_marker)
             val marker = map.addMarker(
                 MarkerOptions()
                     .position(LatLng(station.latitude, station.longitude))
                     .title(station.name)
-                    .icon(BitmapDescriptorFactory.defaultMarker(hue))
+                    .icon(customIcon)
             )
             marker?.tag = station.id
         }
@@ -131,45 +134,100 @@ class MapFragment : Fragment(), OnMapReadyCallback {
         }
 
         binding.tvPreviewName.text = station.name
-        binding.tvPreviewMeta.text = buildStationMeta(station)
+
+        val distanceKm = station.distanceKm
+        if (distanceKm != null) {
+            binding.rowPreviewDistance.isVisible = true
+            binding.tvPreviewDistance.text =
+                String.format(Locale.US, "%.1f km away", distanceKm)
+        } else {
+            binding.rowPreviewDistance.isVisible = false
+        }
 
         val operational = station.isOperational
-        binding.tvPreviewStatus.text = if (operational) {
-            getString(R.string.operational)
+        val pillBackgroundAttr = if (operational) {
+            com.google.android.material.R.attr.colorPrimaryContainer
         } else {
-            station.statusText.takeIf { it.isNotBlank() } ?: getString(R.string.unavailable)
+            com.google.android.material.R.attr.colorSecondaryContainer
         }
-        binding.tvPreviewStatus.setBackgroundResource(
-            if (operational) {
-                R.drawable.bg_status_operational
-            } else {
-                R.drawable.bg_status_unavailable
-            }
+        binding.cardPreviewStatusPill.setCardBackgroundColor(
+            MaterialColors.getColor(binding.cardPreviewStatusPill, pillBackgroundAttr)
         )
-        val statusColorAttr = if (operational) {
+
+        val dotColorAttr = if (operational) {
+            ContextCompat.getColor(requireContext(), R.color.dark_green)
+        } else {
+            ContextCompat.getColor(requireContext(), R.color.dark_orange)
+        }
+        binding.viewPreviewStatusDot.setCardBackgroundColor(
+            dotColorAttr
+        )
+
+        binding.tvPreviewStatusPill.text = buildConnectorSummary(station)
+        val pillTextColorAttr = if (operational) {
             com.google.android.material.R.attr.colorOnPrimaryContainer
         } else {
-            com.google.android.material.R.attr.colorOnErrorContainer
+            com.google.android.material.R.attr.colorOnSecondaryContainer
         }
-        binding.tvPreviewStatus.setTextColor(
-            MaterialColors.getColor(binding.tvPreviewStatus, statusColorAttr)
+        binding.tvPreviewStatusPill.setTextColor(
+            MaterialColors.getColor(binding.tvPreviewStatusPill, pillTextColorAttr)
         )
+
+        val maxPowerKw = station.maxPowerKw
+        if (maxPowerKw > 0.0) {
+            binding.cardPreviewPowerPill.isVisible = true
+            binding.tvPreviewPower.text = "${maxPowerKw.toInt()} kW"
+        } else {
+            binding.cardPreviewPowerPill.isVisible = false
+        }
+
         binding.cardPreview.isVisible = true
     }
 
-    private fun buildStationMeta(station: Station): String {
-        val distancePart = station.distanceKm?.let {
-            String.format(Locale.US, "%.1f km", it)
+    private fun buildConnectorSummary(station: Station): String {
+        val connectors = station.connectors
+        if (station.isOperational) {
+            val totalQuantity = connectors.sumOf { it.quantity }
+            if (totalQuantity > 0) {
+                val types = connectorTypes(connectors)
+                return if (types.isNotBlank()) {
+                    "$totalQuantity pts • $types"
+                } else {
+                    "$totalQuantity pts"
+                }
+            }
+            return station.statusText.takeIf { it.isNotBlank() }
+                ?: getString(R.string.operational)
         }
-        val connectorCount = station.connectors.sumOf { it.quantity }
-            .takeIf { it > 0 }
-            ?.let { "$it pts" }
-        val powerPart = station.maxPowerKw.takeIf { it > 0.0 }?.let {
-            "up to ${it.toInt()} kW"
+
+        val available = connectors.filter { it.isOperational }
+        val availableQuantity = available.sumOf { it.quantity }
+        if (availableQuantity > 0) {
+            val types = connectorTypes(available)
+            return if (types.isNotBlank()) {
+                "$availableQuantity Available $types"
+            } else {
+                "$availableQuantity Available"
+            }
         }
-        return listOfNotNull(distancePart, connectorCount, powerPart)
-            .joinToString(" • ")
-            .ifBlank { station.address }
+        return station.statusText.takeIf { it.isNotBlank() }
+            ?: getString(R.string.unavailable)
+    }
+
+    private fun connectorTypes(connectors: List<Connector>): String =
+        connectors.map { connector ->
+            when {
+                connector.typeName.contains("CCS", ignoreCase = true) -> "CCS"
+                connector.typeName.contains("Type 2", ignoreCase = true) -> "Type 2"
+                else -> connector.typeName.trim()
+            }
+        }.filter { it.isNotBlank() }
+            .distinct()
+            .joinToString(", ")
+
+    private fun hidePreview() {
+        selectedStationId = null
+        _binding?.cardPreview?.isVisible = false
     }
 
     private fun selectedStation(): Station? {
@@ -209,10 +267,7 @@ class MapFragment : Fragment(), OnMapReadyCallback {
             }
             true
         }
-        map.setOnMapClickListener {
-            selectedStationId = null
-            _binding?.cardPreview?.isVisible = false
-        }
+        map.setOnMapClickListener { hidePreview() }
 
         updateMyLocationEnabled()
         renderedStations = null
@@ -272,4 +327,27 @@ class MapFragment : Fragment(), OnMapReadyCallback {
     companion object {
         private const val DEFAULT_ZOOM = 13f
     }
+
+
+    fun Context.bitmapDescriptorFromVector(
+        @DrawableRes vectorResId: Int,
+        widthDp: Int = 26,  // Default reduced width in dp
+        heightDp: Int = 30  // Default reduced height in dp
+    ): BitmapDescriptor? {
+        val drawable = ContextCompat.getDrawable(this, vectorResId) ?: return null
+
+        // Convert dp to pixels based on screen density
+        val density = resources.displayMetrics.density
+        val widthPx = (widthDp * density).roundToInt()
+        val heightPx = (heightDp * density).roundToInt()
+
+        drawable.setBounds(0, 0, widthPx, heightPx)
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+
+        val canvas = Canvas(bitmap)
+        drawable.draw(canvas)
+
+        return BitmapDescriptorFactory.fromBitmap(bitmap)
+    }
+
 }

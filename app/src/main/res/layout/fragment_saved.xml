@@ -29,6 +29,7 @@
         android:clipToPadding="false"
         android:paddingBottom="16dp"
         android:visibility="gone"
+        android:backgroundTint="#FF2121"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

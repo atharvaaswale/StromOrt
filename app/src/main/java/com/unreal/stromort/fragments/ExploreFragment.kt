@@ -154,6 +154,8 @@ class ExploreFragment : Fragment() {
     }
 
     private fun requestLocationIfNeeded() {
+        if (viewModel.hasLoadedStations) return
+
         if (hasLocationPermission()) {
             viewModel.onLocationPermissionGranted()
         } else if (!viewModel.hasRequestedLocationPermission) {
